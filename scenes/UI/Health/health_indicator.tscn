@@ -1,0 +1,124 @@
+[gd_scene format=3 uid="uid://dgruy2fhey3j"]
+
+[ext_resource type="Shader" uid="uid://bvgscp0owo4h0" path="res://assets/shaders/progress.gdshader" id="1_40rkv"]
+[ext_resource type="Script" uid="uid://d0wgegd4q0s16" path="res://scenes/UI/Health/health_indicator.gd" id="1_hegmu"]
+[ext_resource type="Texture2D" uid="uid://bmwraw21eb8h2" path="res://assets/images/lungs.png" id="2_hegmu"]
+[ext_resource type="Script" uid="uid://fj486miq4f" path="res://scenes/UI/Health/health_message.gd" id="2_pn0jh"]
+[ext_resource type="FontVariation" uid="uid://dighmt70mnp3g" path="res://assets/fonts/semibold_font_variation.tres" id="3_tw3w7"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tw3w7"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 60.0
+content_margin_bottom = 8.0
+bg_color = Color(0.078431375, 0.078431375, 0.078431375, 0.7137255)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_csipu"]
+bg_color = Color(0.12156863, 0.12156863, 0.14117648, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 48
+corner_radius_top_right = 48
+corner_radius_bottom_right = 48
+corner_radius_bottom_left = 48
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pn0jh"]
+shader = ExtResource("1_40rkv")
+shader_parameter/progress = 1.0
+shader_parameter/ring_thickness = 0.04900000162898
+shader_parameter/ring_radius = 0.4
+shader_parameter/progress_color = Color(0, 0.5019608, 1, 1)
+shader_parameter/background_color = Color(0.2, 0.2, 0.2, 1)
+shader_parameter/gradient_color = Color(0.5, 0.2, 1, 1)
+shader_parameter/smoothness = 0.01
+shader_parameter/gradient_strength = 0.5
+shader_parameter/use_gradient = false
+shader_parameter/rotation_offset = 0.0
+
+[node name="HealthIndicator" type="Control" unique_id=741844610]
+custom_minimum_size = Vector2(96, 96)
+custom_maximum_size = Vector2(96, 96)
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -96.0
+offset_bottom = 96.0
+grow_horizontal = 0
+script = ExtResource("1_hegmu")
+good_color = Color(0.417594, 0.92040086, 0.36767933, 1)
+
+[node name="Message" type="Control" parent="." unique_id=745093760]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 64.0
+mouse_filter = 2
+script = ExtResource("2_pn0jh")
+bubble_height = 64.0
+
+[node name="Bubble" type="PanelContainer" parent="Message" unique_id=2035890478]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -232.0
+offset_bottom = 40.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tw3w7")
+
+[node name="Label" type="Label" parent="Message/Bubble" unique_id=236150140]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_tw3w7")
+theme_override_font_sizes/font_size = 22
+text = "Следите за состоянием"
+vertical_alignment = 1
+
+[node name="Background" type="Panel" parent="." unique_id=1964153119]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_csipu")
+
+[node name="Ring" type="ColorRect" parent="." unique_id=1761599805]
+material = SubResource("ShaderMaterial_pn0jh")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Icon" type="TextureRect" parent="." unique_id=1066906585]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -24.0
+offset_top = -27.0
+offset_right = 24.0
+offset_bottom = 21.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_hegmu")
+expand_mode = 1
+stretch_mode = 5

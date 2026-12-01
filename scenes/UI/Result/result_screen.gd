@@ -2,6 +2,8 @@ extends Control
 
 enum Outcome { WIN, NOT_CREDITED, LOST }
 
+const PATH_SCORE_WARN := 80.0
+
 @export_file("*.tscn") var restart_scene: String = ""
 @export_file("*.tscn") var menu_scene: String = ""
 
@@ -115,22 +117,23 @@ func _add_route_row(route: Dictionary, done_rows: Array[Dictionary], missed_rows
 		missed_rows.append({"text": "Выход из здания не достигнут", "color": color_missed})
 		return
 
-	var optimal: float = route.get("optimal_distance", 0.0)
-	var selected: float = route.get("actual_distance", 0.0)
-
-	if not is_finite(selected):
-		missed_rows.append({"text": "Выбранный выход оказался недоступен", "color": color_missed})
-		return
-
-	var longer := selected / maxf(optimal, 0.01) - 1.0
-
-	if longer > EvacuationTracker.ROUTE_TOLERANCE - 1.0:
-		done_rows.append({
-			"text": "Выбран путь длиннее оптимального",
-			"color": color_not_credited
-		})
-	else:
-		done_rows.append({"text": "Выбран оптимальный путь к выходу", "color": color_done})
+	match route.get("exit_verdict", ""):
+		"optimal":
+			done_rows.append({"text": "Выбран оптимальный выход", "color": color_done})
+		"acceptable":
+			done_rows.append({
+				"text": "Выбран допустимый выход",
+				"color": color_done
+			})
+		"suboptimal":
+			done_rows.append({"text": "Выбран путь длиннее оптимального", "color": color_not_credited})
+		"blocked":
+			missed_rows.append({"text": "Выбранный выход был перекрыт дымом", "color": color_missed})
+			return
+		_:
+			return
+	#if route.get("path_score", 100.0) < PATH_SCORE_WARN:
+		#done_rows.append({"text": "Путь к выходу был длиннее необходимого", "color": color_not_credited})
 
 func _make_row(text: String, color: Color) -> Label:
 	var label := Label.new()

@@ -98,7 +98,7 @@ func _on_start_random_button_pressed() -> void:
 func _fill_floors() -> void:
 	floor_option.clear()
 
-	floor_option.add_item("Выберите этаж")
+	floor_option.add_item("Этаж")
 	floor_option.set_item_disabled(0, true)
 
 	var floors := cabinets_list.doors_by_floor.keys()
@@ -114,7 +114,7 @@ func _fill_floors() -> void:
 func _reset_rooms() -> void:
 	room_option.clear()
 
-	room_option.add_item("Выберите кабинет")
+	room_option.add_item("Кабинет")
 	room_option.set_item_disabled(0, true)
 	room_option.select(0)
 

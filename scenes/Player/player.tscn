@@ -10,8 +10,10 @@
 [ext_resource type="AudioStream" uid="uid://dwvw6peuphvqa" path="res://assets/sound/footsteps/footstep_concrete_003.ogg" id="5_7tfl1"]
 [ext_resource type="AudioStream" uid="uid://bfk4q4vtoilky" path="res://assets/sound/footsteps/footstep_concrete_004.ogg" id="6_jxtnq"]
 [ext_resource type="Shader" uid="uid://bmnpvx83h3l5i" path="res://assets/shaders/smoke.gdshader" id="10_n7rn1"]
-[ext_resource type="Script" uid="uid://dgh1mxc5gra8o" path="res://scenes/Player/fog.gd" id="11_n7rn1"]
+[ext_resource type="Script" uid="uid://dgh1mxc5gra8o" path="res://scenes/Player/smoke_screen.gd" id="11_n7rn1"]
 [ext_resource type="AudioStream" uid="uid://bekflkv1hk44x" path="res://assets/sound/cough.ogg" id="12_7tfl1"]
+[ext_resource type="Shader" uid="uid://c2f6qh8c8s148" path="res://scenes/Smoke/vignette.gdshader" id="12_t6q27"]
+[ext_resource type="Script" uid="uid://ds8ak6qgsuvia" path="res://scenes/Player/vignette.gd" id="13_wyey8"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
 radius = 0.3
@@ -48,6 +50,11 @@ shader_parameter/speed_2 = 0.15
 shader_parameter/smoke_persistance = 2.5
 shader_parameter/smoke_amplitude = 0.43600002071
 shader_parameter/smoke_starting_offset = 0.02
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1bwnf"]
+shader = ExtResource("12_t6q27")
+shader_parameter/intensity = 0.0
+shader_parameter/vignette_color = Color(0, 0, 0, 1)
 
 [node name="Player" type="CharacterBody3D" unique_id=1500151941]
 script = ExtResource("1")
@@ -120,6 +127,16 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
 script = ExtResource("11_n7rn1")
+
+[node name="Vignette" type="ColorRect" parent="CanvasLayer" unique_id=720480384]
+material = SubResource("ShaderMaterial_1bwnf")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("13_wyey8")
 
 [node name="FootstepPlayer" type="AudioStreamPlayer3D" parent="." unique_id=1268938105]
 

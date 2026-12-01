@@ -1,13 +1,6 @@
 extends RefCounted
 class_name ShaderWarmup
 
-## Прогревает шейдеры в основном viewport:
-## на короткое время поворачивает реальную камеру игрока, ждёт завершения
-## каждого кадра и возвращает исходный поворот.
-##
-## Это помогает с материалами, которые попадают в кадр при осмотре вокруг,
-## но не гарантирует компиляцию всех возможных shader-вариантов.
-
 static func run(camera: Camera3D, loading_screen: LoadingScreen, steps: int = 12) -> void:
 	if not is_instance_valid(camera):
 		push_warning("ShaderWarmup: камера игрока не найдена")

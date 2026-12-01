@@ -8,6 +8,8 @@
 [ext_resource type="Texture2D" uid="uid://dsog5fptamgw5" path="res://assets/images/images.jpeg" id="3_lwpty"]
 [ext_resource type="FontVariation" uid="uid://dighmt70mnp3g" path="res://assets/fonts/semibold_font_variation.tres" id="5_h0au6"]
 [ext_resource type="FontVariation" uid="uid://drfiep1yn45dh" path="res://assets/fonts/bold_font_variation.tres" id="6_0nte2"]
+[ext_resource type="Texture2D" uid="uid://ce483bntdp7rf" path="res://assets/images/controls.png" id="8_0nte2"]
+[ext_resource type="StyleBox" uid="uid://c7kpjo643ctsw" path="res://assets/styles/option_button_style_box_flat.tres" id="10_5aelq"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_csipu"]
 
@@ -87,7 +89,7 @@ theme_override_styles/separator = SubResource("StyleBoxEmpty_csipu")
 
 [node name="Columns" type="HBoxContainer" parent="Control/Margin/Content" unique_id=412289996]
 layout_mode = 2
-size_flags_vertical = 6
+size_flags_vertical = 3
 theme_override_constants/separation = 140
 
 [node name="PagesColumn" type="VBoxContainer" parent="Control/Margin/Content/Columns" unique_id=1668099091]
@@ -186,89 +188,29 @@ visible = false
 layout_mode = 2
 theme_override_constants/separation = 22
 
-[node name="ControlsHeader" type="Label" parent="Control/Margin/Content/Columns/PagesColumn/ControlsPage" unique_id=1860828587]
+[node name="ControlsHeader" type="Label" parent="Control/Margin/Content/Columns/PagesColumn/ControlsPage" unique_id=759050017]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.6, 0.66, 1)
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("5_h0au6")
+theme_override_font_sizes/font_size = 40
 text = "УПРАВЛЕНИЕ"
 
-[node name="Grid" type="GridContainer" parent="Control/Margin/Content/Columns/PagesColumn/ControlsPage" unique_id=86602350]
+[node name="TextureRect" type="TextureRect" parent="Control/Margin/Content/Columns/PagesColumn/ControlsPage" unique_id=1445217738]
 layout_mode = 2
-theme_override_constants/h_separation = 64
-theme_override_constants/v_separation = 22
-columns = 2
-
-[node name="Key1" type="Label" parent="Control/Margin/Content/Columns/PagesColumn/ControlsPage/Grid" unique_id=1384755410]
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.6, 0.66, 1)
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 24
-text = "W  A  S  D"
-
-[node name="Action1" type="Label" parent="Control/Margin/Content/Columns/PagesColumn/ControlsPage/Grid" unique_id=2105594899]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 24
-text = "Движение"
-
-[node name="Key2" type="Label" parent="Control/Margin/Content/Columns/PagesColumn/ControlsPage/Grid" unique_id=42268786]
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.6, 0.66, 1)
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 24
-text = "Мышь"
-
-[node name="Action2" type="Label" parent="Control/Margin/Content/Columns/PagesColumn/ControlsPage/Grid" unique_id=2135440985]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 24
-text = "Осмотр"
-
-[node name="Key3" type="Label" parent="Control/Margin/Content/Columns/PagesColumn/ControlsPage/Grid" unique_id=219826463]
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.6, 0.66, 1)
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 24
-text = "E"
-
-[node name="Action3" type="Label" parent="Control/Margin/Content/Columns/PagesColumn/ControlsPage/Grid" unique_id=1120964137]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 24
-text = "Взаимодействие с объектами"
-
-[node name="Key4" type="Label" parent="Control/Margin/Content/Columns/PagesColumn/ControlsPage/Grid" unique_id=1578232732]
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.6, 0.66, 1)
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 24
-text = "Shift"
-
-[node name="Action4" type="Label" parent="Control/Margin/Content/Columns/PagesColumn/ControlsPage/Grid" unique_id=882194142]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 24
-text = "Бег"
+texture = ExtResource("8_0nte2")
+expand_mode = 5
+stretch_mode = 5
 
 [node name="MaterialsPage" type="VBoxContainer" parent="Control/Margin/Content/Columns/PagesColumn" unique_id=1351172193 groups=["StartMenu_MaterialsPage"]]
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 22
 
-[node name="MaterialsHeader" type="Label" parent="Control/Margin/Content/Columns/PagesColumn/MaterialsPage" unique_id=886818169]
+[node name="MaterialsHeader" type="Label" parent="Control/Margin/Content/Columns/PagesColumn/MaterialsPage" unique_id=1546227394]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.6, 0.66, 1)
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("5_h0au6")
+theme_override_font_sizes/font_size = 40
 text = "МАТЕРИАЛЫ"
 
 [node name="MaterialsText" type="RichTextLabel" parent="Control/Margin/Content/Columns/PagesColumn/MaterialsPage" unique_id=1599009875]
@@ -281,6 +223,7 @@ text = "[url=https://example.com]Ссылка на материалы[/url]"
 fit_content = true
 
 [node name="ControlColumn" type="VBoxContainer" parent="Control/Margin/Content/Columns" unique_id=348535988]
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 size_flags_horizontal = 10
 size_flags_stretch_ratio = 0.8
@@ -294,8 +237,8 @@ theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
 theme_override_colors/font_pressed_color = Color(0.31764707, 0.1764706, 0.18431373, 1)
 theme_override_colors/font_hover_color = Color(0.37254903, 0.1764706, 0.14901961, 1)
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 24
+theme_override_fonts/font = ExtResource("5_h0au6")
+theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = ExtResource("2_5t5jj")
 theme_override_styles/pressed = ExtResource("2_5t5jj")
 theme_override_styles/hover = ExtResource("2_5t5jj")
@@ -311,8 +254,8 @@ theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
 theme_override_colors/font_pressed_color = Color(0.31764707, 0.1764706, 0.18431373, 1)
 theme_override_colors/font_hover_color = Color(0.37254903, 0.1764706, 0.14901961, 1)
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 24
+theme_override_fonts/font = ExtResource("5_h0au6")
+theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = ExtResource("2_5t5jj")
 theme_override_styles/pressed = ExtResource("2_5t5jj")
 theme_override_styles/hover = ExtResource("2_5t5jj")
@@ -328,8 +271,8 @@ theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
 theme_override_colors/font_pressed_color = Color(0.31764707, 0.1764706, 0.18431373, 1)
 theme_override_colors/font_hover_color = Color(0.37254903, 0.1764706, 0.14901961, 1)
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 24
+theme_override_fonts/font = ExtResource("5_h0au6")
+theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = ExtResource("2_5t5jj")
 theme_override_styles/pressed = ExtResource("2_5t5jj")
 theme_override_styles/hover = ExtResource("2_5t5jj")
@@ -348,38 +291,42 @@ theme_override_constants/separation = 16
 
 [node name="FloorOption" type="OptionButton" parent="Control/Margin/Content/Columns/ControlColumn/Selectors" unique_id=276358754]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 48)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
 theme_override_colors/font_pressed_color = Color(0.31764707, 0.1764706, 0.18431373, 1)
 theme_override_colors/font_hover_color = Color(0.37254903, 0.1764706, 0.14901961, 1)
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = ExtResource("2_5t5jj")
-theme_override_styles/pressed = ExtResource("2_5t5jj")
-theme_override_styles/hover = ExtResource("2_5t5jj")
-theme_override_styles/disabled = ExtResource("2_5t5jj")
-theme_override_styles/focus = ExtResource("2_5t5jj")
+theme_override_fonts/font = ExtResource("5_h0au6")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = ExtResource("10_5aelq")
+theme_override_styles/pressed = ExtResource("10_5aelq")
+theme_override_styles/hover = ExtResource("10_5aelq")
+theme_override_styles/disabled = ExtResource("10_5aelq")
+theme_override_styles/focus = ExtResource("10_5aelq")
+alignment = 1
+clip_text = true
 
 [node name="RoomOption" type="OptionButton" parent="Control/Margin/Content/Columns/ControlColumn/Selectors" unique_id=1263282123]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 48)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
 theme_override_colors/font_pressed_color = Color(0.31764707, 0.1764706, 0.18431373, 1)
 theme_override_colors/font_hover_color = Color(0.37254903, 0.1764706, 0.14901961, 1)
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = ExtResource("2_5t5jj")
-theme_override_styles/pressed = ExtResource("2_5t5jj")
-theme_override_styles/hover = ExtResource("2_5t5jj")
-theme_override_styles/disabled = ExtResource("2_5t5jj")
-theme_override_styles/focus = ExtResource("2_5t5jj")
+theme_override_fonts/font = ExtResource("5_h0au6")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = ExtResource("10_5aelq")
+theme_override_styles/pressed = ExtResource("10_5aelq")
+theme_override_styles/hover = ExtResource("10_5aelq")
+theme_override_styles/disabled = ExtResource("10_5aelq")
+theme_override_styles/focus = ExtResource("10_5aelq")
 disabled = true
+alignment = 1
+clip_text = true
 
 [node name="StartButton" type="Button" parent="Control/Margin/Content/Columns/ControlColumn" unique_id=254404745]
 unique_name_in_owner = true
@@ -389,8 +336,8 @@ theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
 theme_override_colors/font_pressed_color = Color(0.31764707, 0.1764706, 0.18431373, 1)
 theme_override_colors/font_hover_color = Color(0.37254903, 0.1764706, 0.14901961, 1)
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 24
+theme_override_fonts/font = ExtResource("5_h0au6")
+theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = ExtResource("2_5t5jj")
 theme_override_styles/pressed = ExtResource("2_5t5jj")
 theme_override_styles/hover = ExtResource("2_5t5jj")
@@ -407,8 +354,8 @@ theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
 theme_override_colors/font_pressed_color = Color(0.31764707, 0.1764706, 0.18431373, 1)
 theme_override_colors/font_hover_color = Color(0.37254903, 0.1764706, 0.14901961, 1)
-theme_override_fonts/font = ExtResource("1_hs3dm")
-theme_override_font_sizes/font_size = 24
+theme_override_fonts/font = ExtResource("5_h0au6")
+theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = ExtResource("2_5t5jj")
 theme_override_styles/pressed = ExtResource("2_5t5jj")
 theme_override_styles/hover = ExtResource("2_5t5jj")

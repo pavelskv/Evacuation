@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://dc3t8c7feaa64"]
 
 [ext_resource type="Script" uid="uid://byfegkcee87m6" path="res://scenes/UI/Notify/notify.gd" id="1_wtb7o"]
+[ext_resource type="FontVariation" uid="uid://drfiep1yn45dh" path="res://assets/fonts/bold_font_variation.tres" id="2_eh4i6"]
+[ext_resource type="FontVariation" uid="uid://dighmt70mnp3g" path="res://assets/fonts/semibold_font_variation.tres" id="3_i4whc"]
 
 [sub_resource type="Gradient" id="Gradient_vig"]
 offsets = PackedFloat32Array(0.7, 1)
@@ -14,19 +16,18 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-content_margin_left = 30.0
-content_margin_top = 14.0
-content_margin_right = 30.0
-content_margin_bottom = 14.0
-bg_color = Color(0.078431375, 0.09019608, 0.10980392, 0.78431374)
-border_color = Color(0.23, 0.61, 1, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 8
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wtb7o"]
+content_margin_left = 28.0
+content_margin_top = 20.0
+content_margin_right = 28.0
+content_margin_bottom = 20.0
+bg_color = Color(0.07, 0.07, 0.08, 0.82)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_icon"]
 bg_color = Color(0.23, 0.61, 1, 1)
@@ -58,10 +59,10 @@ visible = false
 custom_minimum_size = Vector2(600, 100)
 offset_left = 60.0
 offset_top = 60.0
-offset_right = 560.0
-offset_bottom = 160.0
+offset_right = 660.0
+offset_bottom = 170.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+theme_override_styles/panel = SubResource("StyleBoxFlat_wtb7o")
 
 [node name="HBox" type="HBoxContainer" parent="Panel" unique_id=1291977392]
 layout_mode = 2
@@ -96,12 +97,13 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Panel/HBox/VBox" unique_id=1630735043]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_fonts/font = ExtResource("2_eh4i6")
+theme_override_font_sizes/font_size = 26
 text = "Заголовок"
 
 [node name="Text" type="Label" parent="Panel/HBox/VBox" unique_id=899262684]
@@ -109,7 +111,8 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_fonts/font = ExtResource("3_i4whc")
+theme_override_font_sizes/font_size = 32
 text = "Текст"
 autowrap_mode = 3
 

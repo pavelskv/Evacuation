@@ -4,6 +4,8 @@ extends Node
 @export var cabinet_scenes: Array[PackedScene] = []
 @export var player_scene: PackedScene
 
+@export var smoke_filling: int = 3
+
 @export var use_debug_camera: bool = false
 @export var debug_camera_scene: PackedScene
 
@@ -189,6 +191,10 @@ func _spawn() -> void:
 	EvacGraph.build_route(player.global_position)
 	
 	await cutscene.finished
+	
+	$"../ControlsHint".activate()
+	
+	$"../CanvasLayer/MarginContainer/HealthIndicator".show_message()
 
 	evacuation_tracker = EvacuationTracker.new()
 	add_child(evacuation_tracker)
@@ -196,14 +202,16 @@ func _spawn() -> void:
 	evacuation_tracker.start_tracking(player, EvacGraph)
 
 	EvacuationManager.start()
-	print("Позиция игрока: ", player.global_position)
-	#player.fade_in_fog(10.0, 1)
 	
+	PlayerHealth.reset()
+	PlayerHealth.active = true
 	
+	player.fade_in_fog(smoke_filling * 60, 1)
 	
 	#get_tree().call_group("speaker", "play_sound")
 	
 func _on_evacuation_tracking_finished(result: Dictionary) -> void:
+	PlayerHealth.active = false
 	EvacuationManager.finish(result)
 	print("=== РЕЗУЛЬТАТ ЭВАКУАЦИИ ===")
 

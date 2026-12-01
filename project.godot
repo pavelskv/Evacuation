@@ -31,6 +31,7 @@ Notify="*uid://dc3t8c7feaa64"
 EvacGraph="*uid://1ept7x2tmi0k"
 RBCM_GameClient="*uid://dcmecimbjtiud"
 Scorm="*uid://862j463br33s"
+PlayerHealth="*uid://c06lny58yd313"
 
 [dialogue_manager]
 
