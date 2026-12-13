@@ -80,10 +80,10 @@ mesh = SubResource("PlaneMesh_w4dt6")
 [node name="Door" parent="." unique_id=1320742896 instance=ExtResource("3_ooc1h")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0.88009995, -0.0013810396, 0.0012343898)
 
-[node name="opoveshatel3" parent="." unique_id=268038064 instance=ExtResource("5_4xo0q")]
+[node name="opoveshatel2" parent="." unique_id=268038064 instance=ExtResource("5_4xo0q")]
 transform = Transform3D(-4.371138e-08, 0, -1, 0, 1, 0, 1, 0, -4.371138e-08, 4.8097787, 2.4003906, -2.3080902)
 
-[node name="Decal13_Plane" type="MeshInstance3D" parent="opoveshatel3" unique_id=488674409]
+[node name="Decal13_Plane" type="MeshInstance3D" parent="opoveshatel2" unique_id=488674409]
 transform = Transform3D(1, 0, -3.821371e-15, -3.821371e-15, 4.371139e-08, -1, 0, 1, 4.371139e-08, -0.0050001144, -0.30900002, 0.010000229)
 material_override = SubResource("StandardMaterial3D_njlgv")
 mesh = SubResource("PlaneMesh_w6ap4")

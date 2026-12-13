@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bo21cxn5er2dn"]
+
+[ext_resource type="Texture2D" uid="uid://d2qbqgunu6gnv" path="res://models/level/4_et_da72346e328fdbaf3e52cf39a83916d5.jpg" id="1_86ctx"]
+
+[resource]
+cull_mode = 2
+albedo_color = Color(0.9063433, 0.7647547, 0.39796507, 1)
+roughness = 0.5
+normal_enabled = true
+normal_scale = 0.1
+normal_texture = ExtResource("1_86ctx")

@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ovs8avibuskl"]
+
+[ext_resource type="Texture2D" uid="uid://ddfmorqn1g5h6" path="res://models/level/4_et_kab_tab.png" id="1_6uq04"]
+
+[resource]
+cull_mode = 2
+albedo_texture = ExtResource("1_6uq04")
+roughness = 0.5
+metadata/_gltf_primary_texture_coord = 0

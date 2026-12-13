@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scenes/Smoke/door_fire.gdshader" id="1"]
+[ext_resource type="Script" path="res://scenes/Smoke/door_fire.gd" id="2"]
+
+[sub_resource type="FastNoiseLite" id="Flow"]
+frequency = 0.044
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture3D" id="Noise"]
+width = 96
+height = 96
+depth = 96
+seamless = true
+noise = SubResource("Flow")
+
+[sub_resource type="ShaderMaterial" id="Fire"]
+render_priority = 5
+shader = ExtResource("1")
+shader_parameter/turbulence = SubResource("Noise")
+
+[sub_resource type="BoxMesh" id="Box"]
+material = SubResource("Fire")
+size = Vector3(4.3, 3.4, 3)
+
+[sub_resource type="StandardMaterial3D" id="Coal"]
+render_priority = 6
+shading_mode = 0
+transparency = 1
+albedo_color = Color(1, 0.39, 0.045, 1)
+billboard_mode = 1
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="Spark"]
+size = Vector2(0.006, 0.019)
+material = SubResource("Coal")
+
+[node name="DoorFire" type="Node3D"]
+script = ExtResource("2")
+
+[node name="Plume" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.7, 0.43)
+mesh = SubResource("Box")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.68, 0.4)
+light_color = Color(1, 0.39, 0.075, 1)
+light_bake_mode = 0
+omni_range = 3.9
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+position = Vector3(0, 1.42, 0.05)
+amount = 46
+lifetime = 1.03
+preprocess = 1.0
+local_coords = true
+mesh = SubResource("Spark")
+emission_shape = 3
+emission_box_extents = Vector3(0.3, 0.28, 0.05)
+direction = Vector3(0, 0.48, 1)
+spread = 29.0
+gravity = Vector3(0, 1.6, 0)
+initial_velocity_min = 0.54
+initial_velocity_max = 1.56
+scale_amount_min = 0.3
+scale_amount_max = 1.0

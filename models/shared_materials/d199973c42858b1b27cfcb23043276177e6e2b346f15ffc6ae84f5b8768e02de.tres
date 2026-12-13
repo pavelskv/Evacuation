@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dy2xtw110yst"]
+
+[ext_resource type="Texture2D" uid="uid://btvcn0ve4wygn" path="res://models/level/4_et_polholl_2.png" id="1_72obc"]
+[ext_resource type="Texture2D" uid="uid://ce45h0a76tc43" path="res://models/level/4_et_polholl_1_raf.png" id="2_yr33g"]
+
+[resource]
+cull_mode = 2
+albedo_texture = ExtResource("1_72obc")
+metallic_texture = ExtResource("2_yr33g")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_yr33g")
+roughness_texture_channel = 1
+metadata/_gltf_primary_texture_coord = 0

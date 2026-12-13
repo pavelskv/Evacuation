@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bl0msdi04uw00"]
+
+[ext_resource type="Texture2D" uid="uid://dufccfnev1kph" path="res://models/doors/4_et_door_1_door4_1.png" id="1_7oqcr"]
+
+[resource]
+cull_mode = 2
+albedo_texture = ExtResource("1_7oqcr")
+roughness = 0.5
+metadata/_gltf_primary_texture_coord = 0

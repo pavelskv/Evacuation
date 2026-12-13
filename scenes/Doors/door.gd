@@ -14,6 +14,7 @@ enum HingeSide {
 @export var pitch_jitter: float = 0.05
 
 var is_open = false
+var burning := false
 var tween: Tween
 @onready var pivot = $Pivot
 @onready var audio_player: AudioStreamPlayer3D = $AudioPlayer
@@ -21,6 +22,15 @@ var tween: Tween
 func _ready() -> void:
 	add_to_group("training_task_objects")
 	
+func set_burning() -> void:
+	remove_from_group("training_task_objects")
+	burning = true
+	is_open = true
+	pivot.rotation_degrees.y = -open_angle
+
+func can_interact() -> bool:
+	return not burning
+
 func on_focus(value: bool) -> void:
 	$"Pivot/4_et_door_1/wall_door_038".material_overlay = outline if value else null
 

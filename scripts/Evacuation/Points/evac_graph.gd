@@ -18,10 +18,10 @@ func reset() -> void:
 	astar.clear()
 	ids.clear()
 	exits.clear()
-	#corridor_id = -1
-	
+	corridor_id = -1
+	corridor_ids.clear()
+	blocked_route_exit = -1
 	route = PackedVector3Array()
-	
 
 
 func register_group(root: Node) -> void:
@@ -35,7 +35,7 @@ func register_group(root: Node) -> void:
 
 	for wp: Waypoint in wps:
 		for n in wp.neighbors:
-			if ids.has(n):
+			if n != wp and ids.has(n):
 				astar.connect_points(ids[wp], ids[n])
 				
 func _find_room_door(room: Node) -> Waypoint:
@@ -73,13 +73,25 @@ func _closest_corridor_id(pos: Vector3) -> int:
 			best = id
 	return best
 
-func get_smoke_position(player_room: Node, rooms: Array[Node3D]) -> Vector3:
-	var player_door: Waypoint = _find_room_door(player_room)
+class FireLocation:
+	var room: Node3D
+	var smoke_position: Vector3
+	var distance: float
+
+# Исключаем прежний выход только при перекрытии исходного маршрута.
+var blocked_route_exit := -1
+
+
+func select_fire_location(player_room: Node, rooms: Array[Node3D], smoke: Node3D) -> FireLocation:
+	var player_door := _find_room_door(player_room)
 	var start: int = ids[player_door]
 	var origin := player_door.global_position
+	var original := shortest_exit_path(start)
+	if original.is_empty():
+		return null
 
-	# точки коридора напротив дверей соседних кабинетов
-	var links: Array[int] = []
+	var candidates: Array[FireLocation] = []
+	var fallback: Array[FireLocation] = []
 	for room in rooms:
 		if room == player_room:
 			continue
@@ -87,70 +99,103 @@ func get_smoke_position(player_room: Node, rooms: Array[Node3D]) -> Vector3:
 		if door == null:
 			continue
 		var d := door.global_position.distance_to(origin)
-		if d < SMOKE_MIN_DIST or d > SMOKE_MAX_DIST:
+		if d < SMOKE_MIN_DIST:
 			continue
 		if absf(door.global_position.y - origin.y) > MAX_DY:
-			continue   # другой этаж
+			continue
 		var link := _closest_corridor_id(door.global_position)
 		if link == corridor_id or exits.has(link):
-			continue   # не запираем свою дверь и не закрываем выход
-		links.append(link)
+			continue
+		var candidate := FireLocation.new()
+		candidate.room = room
+		candidate.smoke_position = astar.get_point_position(link)
+		candidate.distance = d
+		if d <= SMOKE_MAX_DIST:
+			candidates.append(candidate)
+		else:
+			fallback.append(candidate)
 
-	links.shuffle()
-	for link in links:
-		astar.set_point_disabled(link, true)
-		if _any_exit_reachable(start):
-			return astar.get_point_position(link)
-		astar.set_point_disabled(link, false)   # перекрыл все выходы — берём другую дверь
+	# В тупике все ближние двери могут отсекать единственный путь к лестнице.
+	candidates.shuffle()
+	fallback.sort_custom(func(a: FireLocation, b: FireLocation): return a.distance < b.distance)
+	candidates.append_array(fallback)
+	for candidate in candidates:
+		var hazard: AABB = smoke.hazard_bounds(candidate.room, candidate.smoke_position)
+		if try_block_fire(start, original, hazard):
+			return candidate
+	return null
 
-	return Vector3.ZERO
-	
-func _any_exit_reachable(start: int) -> bool:
-	for e in exits:
-		if not astar.get_id_path(start, e).is_empty():
-			return true
+
+# Проверяем рёбра, в том числе длинные переходы без точек внутри зоны огня.
+# Все соединения создаются двусторонними в register_group и attach_room.
+func try_block_fire(start: int, original: PackedInt64Array, hazard: AABB) -> bool:
+	var cuts: Array[Vector2i] = []
+	for a in astar.get_point_ids():
+		var p := astar.get_point_position(a)
+		for b in astar.get_point_connections(a):
+			if b <= a:
+				continue
+			var q := astar.get_point_position(b)
+			if hazard.has_point(p) or hazard.has_point(q) or hazard.intersects_segment(p, q) != null:
+				cuts.append(Vector2i(a, b))
+	if cuts.is_empty():
+		return false
+
+	for edge in cuts:
+		astar.disconnect_points(edge.x, edge.y)
+
+	for i in range(1, original.size()):
+		if not astar.are_points_connected(original[i - 1], original[i]):
+			blocked_route_exit = original[-1]
+			break
+
+	if not shortest_exit_path(start).is_empty():
+		return true
+
+	# Для этого очага нет другого пути. Восстанавливаем граф для следующей двери.
+	for edge in cuts:
+		astar.connect_points(edge.x, edge.y)
+	blocked_route_exit = -1
 	return false
 
-# кратчайший путь до ближайшего выхода
-func get_route(from_pos: Vector3) -> PackedVector3Array:
-	var start := astar.get_closest_point(from_pos)
-	var best := PackedVector3Array()
-	var best_len := INF
-	var best_exit := -1
 
-	print("--- ROUTE DEBUG ---")
-
-	for e in exits:
-		var path := astar.get_point_path(start, e)
-
-		if path.is_empty():
-			print("Exit ", e, ": путь недоступен")
+func exit_paths(start: int) -> Dictionary:
+	var paths := {}
+	if start == -1 or astar.is_point_disabled(start):
+		return paths
+	for exit_id in exits:
+		if exit_id == blocked_route_exit or astar.is_point_disabled(exit_id):
 			continue
+		var path := astar.get_id_path(start, exit_id)
+		if not path.is_empty():
+			paths[exit_id] = path
+	return paths
 
-		var length := 0.0
 
-		for i in range(path.size() - 1):
-			length += path[i].distance_to(path[i + 1])
+func path_length(path: PackedInt64Array) -> float:
+	var length := 0.0
+	for i in range(1, path.size()):
+		length += astar.get_point_position(path[i-1]).distance_to(astar.get_point_position(path[i]))
+	return length
 
-		print(
-			"Exit: ", e,
-			" | Distance: ", snappedf(length, 0.01),
-			" | Points: ", path.size()
-		)
 
-		if length < best_len:
-			best_len = length
+func shortest_exit_path(start: int) -> PackedInt64Array:
+	var best := PackedInt64Array()
+	var best_length := INF
+	for path in exit_paths(start).values():
+		var length := path_length(path)
+		if length < best_length:
+			best_length = length
 			best = path
-			best_exit = e
-
-	print(
-		"SELECTED EXIT: ", best_exit,
-		" | DISTANCE: ", snappedf(best_len, 0.01)
-	)
-
 	return best
-	
-# посчитать маршрут ОДИН раз и запомнить
+
+
+func get_route(from_pos: Vector3) -> PackedVector3Array:
+	var result := PackedVector3Array()
+	for point_id in shortest_exit_path(astar.get_closest_point(from_pos)):
+		result.append(astar.get_point_position(point_id))
+	return result
+
 func build_route(from_pos: Vector3) -> void:
 	route = get_route(from_pos)
 

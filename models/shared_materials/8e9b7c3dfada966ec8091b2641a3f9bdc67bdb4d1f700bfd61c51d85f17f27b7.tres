@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://i51aydvbw1ai"]
+
+[ext_resource type="Texture2D" uid="uid://co1fmor3we123" path="res://models/level/4_et_DECAL_znaki.png" id="1_2ktum"]
+
+[resource]
+cull_mode = 2
+albedo_texture = ExtResource("1_2ktum")
+roughness = 0.5
+metadata/_gltf_primary_texture_coord = 0

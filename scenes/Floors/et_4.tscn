@@ -2071,8 +2071,9 @@ shape = SubResource("BoxShape3D_ksqf0")
 debug_color = Color(0.7137255, 0.12156863, 0, 0.9843137)
 
 [node name="LightmapGI" type="LightmapGI" parent="." unique_id=2143288109]
-quality = 2
+quality = 3
 supersampling = true
+denoiser_strength = 0.18
 bounces = 4
 interior = true
 texel_scale = 1.5

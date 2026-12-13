@@ -193,12 +193,9 @@ func _analyze_exits() -> void:
 	_optimal_exit_id = -1
 	_optimal_distance = INF
 
-	for exit_id in _graph.exits:
-		var d := _get_graph_distance(_initial_point_id, exit_id)
-
-		if not is_finite(d):
-			continue    # выход недостижим (дым и т.п.)
-
+	var paths: Dictionary = _graph.exit_paths(_initial_point_id)
+	for exit_id in paths:
+		var d: float = _graph.path_length(paths[exit_id])
 		_exit_distances[exit_id] = d
 
 		if d < _optimal_distance:
@@ -219,26 +216,6 @@ func _tie_tolerance() -> float:
 	return maxf(_optimal_distance * TIE_REL, TIE_ABS)
 
 
-func _get_graph_distance(from_id: int, to_id: int) -> float:
-	if from_id == -1 or to_id == -1:
-		return INF
-
-	if not _graph.astar.has_point(from_id) or not _graph.astar.has_point(to_id):
-		return INF
-
-	var path: PackedVector3Array = _graph.astar.get_point_path(from_id, to_id)
-
-	if path.is_empty():
-		return INF
-
-	var distance := 0.0
-
-	for i in range(path.size() - 1):
-		distance += path[i].distance_to(path[i + 1])
-
-	return distance
-
-
 # --------------------------------------------------
 # ЗАПИСЬ ФАКТИЧЕСКОГО МАРШРУТА
 # --------------------------------------------------
@@ -257,17 +234,11 @@ func _check_player_position(position: Vector3) -> void:
 
 
 func _find_nearest_point(position: Vector3) -> Dictionary:
-	var best_id := -1
-	var best_distance := INF
-
-	for point_id in _graph.astar.get_point_ids():
-		var d: float = position.distance_to(_graph.astar.get_point_position(point_id))
-
-		if d < best_distance:
-			best_distance = d
-			best_id = point_id
-
-	return {"id": best_id, "distance": best_distance}
+	var point_id: int = _graph.astar.get_closest_point(position)
+	var distance := INF
+	if point_id != -1:
+		distance = position.distance_to(_graph.astar.get_point_position(point_id))
+	return {"id": point_id, "distance": distance}
 
 
 # --------------------------------------------------

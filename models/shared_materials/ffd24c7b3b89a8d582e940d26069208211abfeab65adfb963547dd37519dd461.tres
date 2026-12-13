@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bjboee7lo0l1c"]
+
+[resource]
+cull_mode = 2
+metallic = 1.0
+roughness = 0.0

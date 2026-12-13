@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/FireTraining/training.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/FireTraining/floor.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://models/office/firelom.glb" id="3"]
+
+[node name="FireTraining" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Floor" parent="." instance=ExtResource("2")]
+
+[node name="Extinguisher" parent="." instance=ExtResource("3")]
+position = Vector3(2.55, 0.68, 0.89)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="View" type="Camera3D" parent="."]
+position = Vector3(-0.94, 1.59, -1.46)
+near = 0.025
+current = true

@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cvhso284dfrmj"]
+
+[resource]
+cull_mode = 2
+albedo_color = Color(0.35857072, 0.35857072, 0.35857072, 1)
+roughness = 0.5

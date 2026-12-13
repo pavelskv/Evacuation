@@ -1,0 +1,5 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ws2rwv0dse88"]
+
+[resource]
+cull_mode = 2
+roughness = 0.77794564

@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b2cbr7s6a7okf"]
+
+[ext_resource type="Texture2D" uid="uid://dabb2wwk8331n" path="res://models/level/4_et_22767.jpg" id="1_xcjru"]
+
+[resource]
+cull_mode = 2
+albedo_texture = ExtResource("1_xcjru")
+roughness = 0.5
+metadata/_gltf_primary_texture_coord = 0

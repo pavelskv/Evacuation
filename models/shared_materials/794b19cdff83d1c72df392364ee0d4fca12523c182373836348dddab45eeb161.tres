@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cnxnilbobhle6"]
+
+[ext_resource type="Texture2D" uid="uid://bvvppn3ffx5eo" path="res://models/level/4_et_oboi.png" id="1_c31kj"]
+
+[resource]
+cull_mode = 2
+albedo_color = Color(0.9243626, 0.8113231, 0.6138446, 1)
+normal_enabled = true
+normal_scale = 0.15
+normal_texture = ExtResource("1_c31kj")

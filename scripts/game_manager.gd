@@ -182,11 +182,14 @@ func _spawn() -> void:
 			await get_tree().process_frame
 
 	# 5. Ставим дым после появления остальных кабинетов и строим маршрут
-	var smoke_pos := EvacGraph.get_smoke_position(spawn_cabinet, spawned_cabinets)
-	if smoke_pos != Vector3.ZERO:
-		var smoke := SMOKE_SCENE.instantiate()
+	var smoke := SMOKE_SCENE.instantiate() as Node3D
+	var fire := EvacGraph.select_fire_location(spawn_cabinet, spawned_cabinets, smoke)
+	if fire != null:
 		scene_root.add_child(smoke)
-		smoke.global_position = smoke_pos
+		smoke.global_position = fire.smoke_position
+		smoke.place_fire(fire.room)
+	else:
+		smoke.free()
 
 	EvacGraph.build_route(player.global_position)
 	

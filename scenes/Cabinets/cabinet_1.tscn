@@ -61,15 +61,15 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.3
 [node name="Door" parent="." unique_id=1320742896 instance=ExtResource("2_68ffn")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0.88, -0.0013810396, -0.0068818554)
 
-[node name="opoveshatel3" parent="." unique_id=268038064 instance=ExtResource("4_f6jvb")]
+[node name="opoveshatel2" parent="." unique_id=268038064 instance=ExtResource("4_f6jvb")]
 transform = Transform3D(-4.371138e-08, 0, -1, 0, 1, 0, 1, 0, -4.371138e-08, 1.8908224, 2.491732, -2.7981455)
 
-[node name="Decal13_Plane" type="MeshInstance3D" parent="opoveshatel3" unique_id=373170573]
+[node name="Decal13_Plane" type="MeshInstance3D" parent="opoveshatel2" unique_id=373170573]
 transform = Transform3D(1, 0, -3.821371e-15, -3.821371e-15, 4.371139e-08, -1, 0, 1, 4.371139e-08, -0.005428076, -0.30920935, -0.019117832)
 material_override = SubResource("StandardMaterial3D_3e7xq")
 mesh = SubResource("PlaneMesh_ksou2")
 
-[node name="AreaLight3D" type="AreaLight3D" parent="opoveshatel3/Decal13_Plane" unique_id=1256355778]
+[node name="AreaLight3D" type="AreaLight3D" parent="opoveshatel2/Decal13_Plane" unique_id=1256355778]
 transform = Transform3D(-1, 4.3711374e-08, 1.3113416e-07, 4.3711385e-08, 1, 8.742277e-08, -1.3113416e-07, 8.742278e-08, -1, 1.4044712, 1.5272205, -0.57155967)
 visible = false
 light_energy = 0.704
@@ -77,7 +77,7 @@ light_bake_mode = 1
 shadow_enabled = true
 area_size = Vector2(0.62540746, 0.5814543)
 
-[node name="AreaLight3D2" type="AreaLight3D" parent="opoveshatel3/Decal13_Plane" unique_id=8306778]
+[node name="AreaLight3D2" type="AreaLight3D" parent="opoveshatel2/Decal13_Plane" unique_id=8306778]
 transform = Transform3D(-1, 4.3711374e-08, 1.3113416e-07, 4.3711385e-08, 1, 8.742277e-08, -1.3113416e-07, 8.742278e-08, -1, -1.610991, 1.577302, -0.57155967)
 visible = false
 light_energy = 0.704
