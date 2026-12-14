@@ -6,6 +6,9 @@
 [ext_resource type="PackedScene" uid="uid://d0c7rhgyrf5yt" path="res://models/doors/4_et_door.glb" id="6_l5fpg"]
 [ext_resource type="PackedScene" uid="uid://bo8dayyncafpc" path="res://models/arch/stairs_arch.glb" id="6_v1r83"]
 [ext_resource type="Script" uid="uid://en34l4ysyv8d" path="res://scenes/Doors/door_marker.gd" id="6_xtoyf"]
+[ext_resource type="PackedScene" uid="uid://x1tnjoddjc4j" path="res://models/level/ogr.glb" id="10_ldihx"]
+[ext_resource type="Material" uid="uid://dkok61u07vp5v" path="res://models/shared_materials/790bf58d593231cff15c2a3bb1d77f2833b979a136708f985a7b172e1f6cc829.tres" id="ogr_wall"]
+[ext_resource type="ArrayMesh" path="res://scenes/Floors/ogr_lit.res" id="ogr_lit"]
 [ext_resource type="PackedScene" uid="uid://cb6qq87mv4h7n" path="res://models/arch/kor_arch1.glb" id="11_ifmdl"]
 [ext_resource type="PackedScene" uid="uid://cnnsyykkix431" path="res://models/level/DECAL.glb" id="12_08rnk"]
 [ext_resource type="Texture2D" uid="uid://8qa7fw1546nh" path="res://assets/images/plan4.webp" id="12_jk051"]
@@ -23,6 +26,7 @@
 [ext_resource type="Script" uid="uid://cs0tvaq21kvfx" path="res://scripts/Evacuation/Points/waypoint.gd" id="21_6dw0v"]
 [ext_resource type="PackedScene" uid="uid://bk1bxxj3173mf" path="res://models/level/exit.glb" id="22_4nu04"]
 [ext_resource type="PackedScene" uid="uid://dk0e71y10jwtr" path="res://models/level/door_electro.glb" id="23_6txvv"]
+[ext_resource type="PackedScene" uid="uid://ci0f2trhpisrb" path="res://scenes/Floors/central_railings.tscn" id="central_rails"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1lok2"]
 render_priority = 1
@@ -1792,6 +1796,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.116846, 3.3, -0.98881936)
 
 [node name="Stairs" type="Node3D" parent="." unique_id=707045175]
 
+[node name="CentralRailings" parent="Stairs" unique_id=1117722892 instance=ExtResource("central_rails")]
+
 [node name="Stairs_4_5_R" type="StaticBody3D" parent="Stairs" unique_id=420401517]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.658836, 0.59195065, 2.7873707)
 
@@ -1965,6 +1971,13 @@ transform = Transform3D(1, 0, 0, 0, 0.8487006, -0.5288736, 0, 0.5288736, 0.84870
 shape = SubResource("BoxShape3D_ikerq")
 debug_color = Color(0, 0.6, 0.69803923, 1)
 
+[node name="ogr" parent="Stairs" unique_id=54724593 instance=ExtResource("10_ldihx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.6027, -7.3999996, -2.670001)
+
+[node name="4et_001" parent="Stairs/ogr" index="0"]
+mesh = ExtResource("ogr_lit")
+surface_material_override/0 = ExtResource("ogr_wall")
+
 [node name="holl_turniket" parent="." unique_id=710051232 instance=ExtResource("14_f68q1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.960728, -11.923203, -16.58141)
 
@@ -2073,9 +2086,9 @@ debug_color = Color(0.7137255, 0.12156863, 0, 0.9843137)
 [node name="LightmapGI" type="LightmapGI" parent="." unique_id=2143288109]
 quality = 3
 supersampling = true
-denoiser_strength = 0.18
 bounces = 4
 interior = true
+denoiser_strength = 0.18
 texel_scale = 1.5
 light_data = ExtResource("16_2kk41")
 
@@ -3891,4 +3904,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.654445, -8.740122, -0.0009
 [node name="door_electro" parent="." unique_id=2046913410 instance=ExtResource("23_6txvv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5873, -11.878099, -24.518202)
 
+[editable path="Stairs/ogr"]
 [editable path="Exits/Exit3"]

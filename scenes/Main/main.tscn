@@ -1,11 +1,8 @@
 [gd_scene format=3 uid="uid://dh5acuv10x2tv"]
 
-[ext_resource type="PackedScene" path="res://scenes/Exterior/exterior.tscn" id="site_exterior"]
-[ext_resource type="PackedScene" path="res://scenes/Floors/rear_railings.tscn" id="rear_rails"]
 [ext_resource type="PackedScene" uid="uid://bjyurhpqgq1no" path="res://scenes/Player/player.tscn" id="1"]
 [ext_resource type="Script" uid="uid://dkrjtlum3xryj" path="res://scenes/Main/main.gd" id="1_og1vs"]
 [ext_resource type="PackedScene" uid="uid://bx2rgcf4irvuo" path="res://scenes/Floors/et_4.tscn" id="2_s8bn6"]
-[ext_resource type="Texture2D" uid="uid://b722un6ebdru6" path="res://assets/images/thumbnail_2bc1b28c-7e5e-4d85-83c5-588885e8feee.jpg.2048x2048_q85.jpg" id="3_2ep58"]
 [ext_resource type="Texture2D" uid="uid://32ivssiqmis2" path="res://models/decals/409.png" id="3_sugp2"]
 [ext_resource type="PackedScene" uid="uid://bvuorqspg0yiu" path="res://scenes/Cabinets/cabinet_2_right.tscn" id="5_tel4y"]
 [ext_resource type="Texture2D" uid="uid://wndhnhoa382j" path="res://models/decals/4et/3.png" id="8_vxglm"]
@@ -31,12 +28,13 @@
 [ext_resource type="Script" uid="uid://f6jrelrw8xpk" path="res://addons/rb_condition_manager/game/rbcm_loader.gd" id="28_w5pvf"]
 [ext_resource type="PackedScene" uid="uid://lvl8jsn0m77a" path="res://scenes/UI/Controls/controls_hint.tscn" id="29_vu8r1"]
 [ext_resource type="PackedScene" uid="uid://57vxupnx85cc" path="res://models/office/firelom.glb" id="37_fuf3a"]
+[ext_resource type="PackedScene" path="res://scenes/Floors/rear_railings.tscn" id="rear_rails"]
+[ext_resource type="PackedScene" path="res://scenes/Exterior/exterior.tscn" id="site_exterior"]
 
-[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_k7ajv"]
-panorama = ExtResource("3_2ep58")
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_kmxm5"]
 
 [sub_resource type="Sky" id="Sky_sn0t7"]
-sky_material = SubResource("PanoramaSkyMaterial_k7ajv")
+sky_material = SubResource("ProceduralSkyMaterial_kmxm5")
 
 [sub_resource type="Environment" id="Environment_riqys"]
 background_mode = 2
@@ -159,13 +157,13 @@ script = ExtResource("1_og1vs")
 [node name="Et_4" parent="." unique_id=196528262 instance=ExtResource("2_s8bn6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6293945e-06, 0.0038224459, 0.0009851456)
 
-[node name="RearRailingsR" parent="." instance=ExtResource("rear_rails")]
-position = Vector3(13.419, 0.003822446, 0.000985146)
+[node name="RearRailingsR" parent="." unique_id=1738570150 instance=ExtResource("rear_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.419, 0.003822446, 0.000985146)
 
-[node name="RearRailingsL" parent="." instance=ExtResource("rear_rails")]
-position = Vector3(76.052, 0.003822446, 0.000985146)
+[node name="RearRailingsL" parent="." unique_id=136632886 instance=ExtResource("rear_rails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.052, 0.003822446, 0.000985146)
 
-[node name="Exterior" parent="." instance=ExtResource("site_exterior")]
+[node name="Exterior" parent="." unique_id=1320422492 instance=ExtResource("site_exterior")]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=833341886]
 environment = SubResource("Environment_riqys")
