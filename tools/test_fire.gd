@@ -33,7 +33,35 @@ func run():
 	f.view.position=Vector3(2.4,1.59,1.7)
 	f.act(KEY_E)
 	assert(f.step==f.Step.CHECK)
-	for key in [KEY_1,KEY_Q,KEY_R]: f.act(key)
+	var hands=f.hands
+	assert(not f.extinguisher.visible and hands.model.visible and not hands.empty_hands.visible)
+	assert(hands.model.find_child("Sleeve*",true,false)==null)
+	for hand in hands.empty_hands.get_children():
+		assert(hand.get_aabb().size.z * hand.scale.z < 0.21)
+	f.act(KEY_1)
+	f.act(KEY_R)
+	assert(f.step==f.Step.SEAL)
+	hands.advance(0.5,false,3.0)
+	assert(hands.frame==hands.PICKUP)
+	f.act(KEY_Q)
+	hands.advance(0.6,false,3.0)
+	assert(hands.frame==hands.SEAL)
+	f.act(KEY_R)
+	hands.advance(1.0,true,3.0)
+	assert(not hands.ready_to_aim() and not hands.jet.emitting)
+	hands.advance(1.5,false,3.0)
+	assert(hands.ready_to_aim() and f.charge==8.0)
+	for repeat in 2:
+		hands.advance(0.05,true,3.0)
+		assert(not hands.jet.emitting)
+		hands.advance(0.2,true,3.0)
+		assert(hands.jet.emitting)
+		assert(hands.jet.global_position.distance_to(f.view.to_global(hands.mouth.global_position)) < 0.001)
+		hands.advance(0.01,false,3.0)
+		assert(not hands.jet.emitting)
+		hands.advance(0.25,false,3.0)
+		assert(hands.frame==hands.AIM)
+	print("OU5 OK")
 	f.view.position=Vector3(0.42,1.59,-0.45)
 	if DisplayServer.get_name()!="headless":
 		await create_timer(0.55).timeout
@@ -63,5 +91,3 @@ func capture(file: String):
 	var im=root.get_texture().get_image()
 	im.resize(760,428)
 	im.save_png("res://.godot/"+file+".png")
-
-

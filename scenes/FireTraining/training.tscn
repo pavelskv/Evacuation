@@ -1,19 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://croajf7x1v2po"]
 
-[ext_resource type="Script" path="res://scenes/FireTraining/training.gd" id="1"]
+[ext_resource type="Script" uid="uid://kkhbtkiex4l6" path="res://scenes/FireTraining/training.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/FireTraining/floor.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://models/office/firelom.glb" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/FireTraining/OU5/OU5.glb" id="3"]
 
-[node name="FireTraining" type="Node3D"]
+[node name="FireTraining" type="Node3D" unique_id=1743683841]
 script = ExtResource("1")
 
-[node name="Floor" parent="." instance=ExtResource("2")]
+[node name="Floor" parent="." unique_id=10033947 instance=ExtResource("2")]
 
-[node name="Extinguisher" parent="." instance=ExtResource("3")]
+[node name="Extinguisher" parent="." unique_id=2096806794 instance=ExtResource("3")]
 position = Vector3(2.55, 0.68, 0.89)
-rotation = Vector3(0, 3.141593, 0)
 
-[node name="View" type="Camera3D" parent="."]
-position = Vector3(-0.94, 1.59, -1.46)
-near = 0.025
+[node name="View" type="Camera3D" parent="." unique_id=1096909907]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.94, 1.59, -1.46)
 current = true
+near = 0.025

@@ -1,73 +1,168 @@
 extends Node3D
 
-var left := Node3D.new()
-var right := Node3D.new()
-var nozzle := Node3D.new()
-var tank := preload("res://models/office/firelom.glb").instantiate()
-var powder := CPUParticles3D.new()
+# Blender timeline. Adjacent clips share a boundary frame.
+const PICKUP := 48.0
+const SEAL := 72.0
+const PIN := 105.0
+const AIM := 184.0
+const PRESS := 204.0
 
-func tube(parent: Node3D, z: float, radius: float, length: float, tint: Color):
-	var obj := MeshInstance3D.new()
-	var tube_mesh := CylinderMesh.new()
-	tube_mesh.top_radius=radius
-	tube_mesh.bottom_radius=radius
-	tube_mesh.height=length
-	obj.mesh=tube_mesh
-	obj.rotation.x=PI/2
-	obj.position.z=z
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color=tint
-	mat.roughness=0.52
-	obj.material_override=mat
-	parent.add_child(obj)
+var model := preload("res://scenes/FireTraining/OU5/OU5_hands.glb").instantiate() as Node3D
+var empty_hands := Node3D.new()
+var jet := CPUParticles3D.new()
+var player: AnimationPlayer
+var mouth: Node3D
+var frame := 30.0
+var goal := PICKUP
+var equipped := false
+var spraying := false
 
 func _ready():
+	# A separate depth buffer keeps the hands visible next to walls and doors.
+	var layer := CanvasLayer.new()
+	layer.layer = 0
+	add_child(layer)
+	var display := SubViewportContainer.new()
+	display.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	display.stretch = true
+	layer.add_child(display)
+	display.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var viewport := SubViewport.new()
+	viewport.own_world_3d = true
+	viewport.transparent_bg = true
+	viewport.msaa_3d = Viewport.MSAA_2X
+	display.add_child(viewport)
+	var camera := Camera3D.new()
+	camera.fov = (get_parent() as Camera3D).fov
+	camera.near = 0.016
+	camera.environment = Environment.new()
+	camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	camera.environment.ambient_light_color = Color("fff4ea")
+	camera.environment.ambient_light_energy = 0.62
+	viewport.add_child(camera)
+	var key := DirectionalLight3D.new()
+	key.rotation_degrees = Vector3(-45,-38,0)
+	key.light_energy = 1.12
+	viewport.add_child(key)
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-20,148,0)
+	fill.light_color = Color("d1e1ff")
+	fill.light_energy = 0.72
+	viewport.add_child(fill)
+	viewport.add_child(empty_hands)
+	viewport.add_child(model)
+	# Use the same wrist-length meshes before and after pickup.
 	for side in [-1,1]:
-		var hand := left if side < 0 else right
-		add_child(hand)
-		hand.position = Vector3(side*0.17,-0.16,-0.33)
-		hand.rotation.y = side*0.42
-		var grip := preload("res://scenes/FireTraining/grip.glb").instantiate()
-		grip.scale.x=side
-		hand.add_child(grip)
-		for m in grip.find_children("*","MeshInstance3D",true,false):
-			m.gi_mode=GeometryInstance3D.GI_MODE_DISABLED
-			m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	right.add_child(tank)
-	tank.position=Vector3(0,-0.445,0)
-	left.add_child(nozzle)
-	tube(nozzle,-0.064,0.016,0.215,Color("28313a"))
-	tube(nozzle,-0.175,0.021,0.025,Color("77818a"))
-	tube(nozzle,-0.191,0.018,0.01,Color("171b21"))
-	add_child(powder)
-	powder.position=Vector3(-0.1,-0.115,-0.52)
-	powder.emitting=false
-	powder.amount=240
-	powder.lifetime=0.42
-	powder.direction=Vector3(0.1,0.115,-2.5).normalized()
-	powder.gravity=Vector3(0,-0.45,0)
-	powder.spread=4
-	powder.initial_velocity_min=7.0
-	powder.initial_velocity_max=8.0
-	powder.mesh=SphereMesh.new()
-	powder.scale_amount_min=0.035
-	powder.scale_amount_max=0.095
-	var mat := StandardMaterial3D.new()
-	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color=Color(1,0.98,0.9,0.38)
-	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-	powder.material_override=mat
-	equip(false)
+		var path := "OU5/Left • ring and grip" if side < 0 else "OU5/Right • lever"
+		var source := model.get_node(path) as MeshInstance3D
+		var hand := MeshInstance3D.new()
+		hand.mesh = source.mesh
+		hand.position = Vector3(side * 0.195, -0.151, -0.245)
+		hand.rotation = Vector3(0.12, side * 0.42, 0 if side > 0 else PI)
+		hand.scale = Vector3.ONE * 0.00115
+		if side > 0:
+			hand.set_blend_shape_value(hand.find_blend_shape_by_name("Reach"), 1.0)
+		empty_hands.add_child(hand)
+	player = model.get_node("AnimationPlayer")
+	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	mouth = model.get_node("OU5/Horn • grip/Mouth")
+	model.hide()
+	_create_jet()
 
-func equip(active: bool):
-	tank.visible=active
-	nozzle.visible=active
-	left.position.y=-0.125 if active else -0.145
-	right.position.y=-0.105 if active else -0.145
+func _create_jet():
+	jet.emitting = false
+	jet.local_coords = false
+	jet.amount = 185
+	jet.lifetime = 0.43
+	jet.direction = Vector3.FORWARD
+	jet.gravity = Vector3(0,-0.25,0)
+	jet.spread = 4.0
+	jet.initial_velocity_min = 7.4
+	jet.initial_velocity_max = 8.6
+	jet.scale_amount_min = 0.08
+	jet.scale_amount_max = 0.17
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0,0.1,0.65,1])
+	fade.colors = PackedColorArray([Color(1,1,1,0.28), Color(0.89,0.96,1,0.48), Color(0.87,0.93,1,0.19), Color(1,1,1,0)])
+	jet.color_ramp = fade
+	var material := StandardMaterial3D.new()
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.vertex_color_use_as_albedo = true
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	material.billboard_keep_scale = true
+	var texture := GradientTexture2D.new()
+	texture.width = 64
+	texture.height = 64
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5,0.5)
+	texture.fill_to = Vector2(1.0,0.5)
+	texture.gradient = Gradient.new()
+	texture.gradient.colors = PackedColorArray([Color.WHITE, Color(1,1,1,0)])
+	material.albedo_texture = texture
+	jet.mesh = QuadMesh.new()
+	jet.mesh.material = material
+	add_child(jet)
 
-func pull():
-	var t := create_tween()
-	t.tween_property(left,"position",Vector3(0.115,-0.08,-0.33),0.18)
-	t.tween_property(left,"position",Vector3(-0.17,-0.125,-0.33),0.2)
+func equip():
+	empty_hands.hide()
+	model.show()
+	equipped = true
+	_pose()
 
+func break_seal():
+	goal = SEAL
+
+func pull_pin():
+	goal = AIM
+
+func ready_to_aim() -> bool:
+	return equipped and frame >= AIM
+
+func _pose():
+	var clip := &"PullPin"
+	var first := 1.0
+	if frame >= AIM:
+		clip = &"Squeeze"
+		first = AIM
+	elif frame >= PIN:
+		clip = &"AimHorn"
+		first = PIN
+	if player.current_animation != clip:
+		player.play(clip)
+	player.seek((frame - first) / 30.0, true)
+	var lift := smoothstep(30.0, PICKUP, frame)
+	var aiming := smoothstep(117.0, AIM, frame)
+	model.rotation.y = lerpf(0.52,0.0,aiming)
+	model.position = Vector3(0.045,-0.717,-0.417).lerp(Vector3(0.10,-0.763,-0.40), aiming)
+	model.position.y -= (1.0-lift)*0.24
+	# Raise the cylinder in view while reaching for the grip.
+	var reach := smoothstep(82.0, 115.0, frame) * (1.0 - smoothstep(130.0, 175.0, frame))
+	model.position += Vector3(0.06,0.105,-0.17) * reach
+
+func advance(dt: float, trigger: bool, distance: float) -> bool:
+	if not equipped:
+		empty_hands.position.y = position.y
+		return false
+	var previous := frame
+	if ready_to_aim():
+		frame = move_toward(frame, PRESS if trigger else AIM, dt*105.0)
+	else:
+		frame = move_toward(frame, goal, dt*49.0)
+	if previous != frame:
+		_pose()
+	spraying = trigger and frame >= PRESS
+	if spraying:
+		# Map the viewmodel's muzzle back to camera space, converging on the crosshair.
+		jet.position = mouth.global_position - position
+		jet.look_at(get_parent().to_global(Vector3.FORWARD*distance))
+	jet.emitting = spraying
+	return spraying
+
+func stop():
+	jet.emitting = false
+	spraying = false
+	if frame > AIM:
+		frame = AIM
+		_pose()
 

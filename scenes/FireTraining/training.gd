@@ -9,10 +9,10 @@ const TASKS := [
 	"Наберите 112   •   Сообщите адрес, этаж, кабинет, что горит и свою фамилию",
 	"Подойдите к двери 105 и откройте её   •   E",
 	"Выйдите в коридор и возьмите огнетушитель у красного знака   •   E",
-	"1   Бумага, очаг мал, выход свободен, ОП с маркировкой A подходит      X   Отказаться",
+	"1   Электрооборудование, очаг мал, выход свободен, ОУ-5 подходит      X   Отказаться",
 	"Q   Сорвите пломбу",
 	"R   Выдерните предохранительную чеку",
-	"Направьте сопло на основание огня   •   Удерживайте ЛКМ и ведите струю из стороны в сторону",
+	"Направьте раструб на основание огня   •   Удерживайте ЛКМ и ведите струю из стороны в сторону",
 	"Отойдите в коридор и закройте дверь   •   E",
 	"Enter   Повторить            Esc   В меню"
 ]
@@ -85,11 +85,11 @@ func _ready():
 	sign_text("105",Vector3(0.44,2.18,0.79))
 	sign_text("ОГНЕТУШИТЕЛЬ\n↓",Vector3(2.55,1.61,0.79))
 	sign_text("105",Vector3(0.44,2.18,-0.04),PI)
-	var paper := MeshInstance3D.new()
-	paper.mesh=BoxMesh.new()
-	paper.scale=Vector3(0.69,0.21,0.42)
-	paper.position=FIRE-Vector3.UP*0.13
-	add_child(paper)
+	var equipment := preload("res://models/office/PC.glb").instantiate() as Node3D
+	equipment.name = "Equipment"
+	equipment.rotation.y = PI / 2
+	equipment.position = FIRE + Vector3(0.035,-0.24,0.03)
+	add_child(equipment)
 	var sprite := MeshInstance3D.new()
 	var quad := QuadMesh.new()
 	quad.size=Vector2(1.08,1.08)
@@ -196,17 +196,17 @@ func act(key: int):
 		Step.TAKE:
 			if key==KEY_E and view.position.z>0.94 and view.position.distance_to(extinguisher.position+Vector3.UP*0.3)<1.55:
 				extinguisher.hide()
-				hands.equip(true)
+				hands.equip()
 				step=Step.CHECK
 		Step.CHECK:
 			if key==KEY_1: step=Step.SEAL
 		Step.SEAL:
 			if key==KEY_Q:
-				hands.pull()
+				hands.break_seal()
 				step=Step.PIN
 		Step.PIN:
 			if key==KEY_R:
-				hands.pull()
+				hands.pull_pin()
 				step=Step.AIM
 		Step.LEAVE:
 			if key==KEY_E and view.position.z>0.98 and view.position.distance_to(DOOR)<2.1:
@@ -216,7 +216,7 @@ func act(key: int):
 func finish(text: String):
 	result=text
 	step=Step.END
-	hands.powder.emitting=false
+	hands.stop()
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 
 func walkable(p: Vector3) -> bool:
@@ -254,24 +254,26 @@ func spray(dt: float, zone: int):
 		zones[zone]=maxf(0,zones[zone]-dt*1.65)
 	if zones.max()==0:
 		step=Step.LEAVE
-		hands.powder.emitting=false
+		hands.stop()
 	elif charge<=0:
 		finish("Заряд исчерпан. Прекратите тушение и эвакуируйтесь.")
 
 func _process(dt):
 	elapsed+=dt
 	var zone := aim_zone()
-	if step==Step.AIM and zone>=0:
-		hands.nozzle.look_at(view.global_position-view.global_basis.z*3.0)
-	hands.powder.emitting=step==Step.AIM and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED
-	if hands.powder.emitting: spray(dt,zone)
+	var trigger := step==Step.AIM and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED
+	var distance := 3.0
+	if view.basis.z.z > 0.1:
+		distance = clampf((view.position.z - FIRE.z) / view.basis.z.z, 1.2, 5.0)
+	if step != Step.END and hands.advance(dt, trigger, distance):
+		spray(dt,zone)
 	var power: float=(zones[0]+zones[1]+zones[2])/3.0
 	flame.set_shader_parameter("strength",power)
 	glow.light_energy=power*(2.3+sin(elapsed*19)*0.28)
 	title.text="ПОЖАРОТУШЕНИЕ     /     1 ЭТАЖ     /     КАБИНЕТ 105      •      %d / 9" % mini(step+1,9)
 	hint.text=TASKS[step]
 	status.text="Учебная ситуация   •   При дыме, росте огня или угрозе пути отхода немедленно выходите"
-	if step==Step.CALL: status.text="Учебный вызов   •   "+digits+"   •   Адрес объекта, кабинет 105, горит бумага, имя звонящего"
+	if step==Step.CALL: status.text="Учебный вызов   •   "+digits+"   •   Адрес объекта, кабинет 105, горит электрооборудование, имя звонящего"
 	if step==Step.CALL and digits=="112":
 		status.text="112   •   Какие сведения передадите диспетчеру?"
 		hint.text="1   Адрес, этаж, кабинет, что горит, угроза людям, фамилия     /     2   Только номер кабинета"
@@ -279,11 +281,13 @@ func _process(dt):
 		status.text="Заряд %d%%     •     Левый край %d%%     Центр %d%%     Правый край %d%%" % [ceil(charge*12.5),100-zones[0]*100,100-zones[1]*100,100-zones[2]*100]
 		if view.position.z>0.8: status.text="Вернитесь к двери 105. Держите путь отхода свободным."
 		elif view.position.z< -1.85: status.text="Слишком близко. Отойдите к двери."
+		if not hands.ready_to_aim():
+			hint.text="Извлечение чеки и наведение раструба…"
 	if elapsed<until and step<Step.AIM: status.text=message
 	if step==Step.END:
 		status.text=result
 		title.text="ИТОГ ТРЕНИРОВКИ   /   КАБИНЕТ 105"
-	cross.modulate=Color.GREEN if step==Step.AIM and zone>=0 else Color.WHITE
+	cross.modulate=Color.GREEN if step==Step.AIM and hands.ready_to_aim() and zone>=0 else Color.WHITE
 	target.visible=step in [Step.DOOR,Step.TAKE,Step.LEAVE] or (step==Step.AIM and view.position.z>0.8)
 	if target.visible:
 		var take := step==Step.TAKE and view.position.z>0.92
