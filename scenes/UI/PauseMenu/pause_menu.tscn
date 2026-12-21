@@ -111,6 +111,23 @@ theme_override_styles/disabled = ExtResource("2_7k4v1")
 theme_override_styles/focus = ExtResource("2_7k4v1")
 text = "МАТЕРИАЛЫ"
 
+[node name="Graphics" type="Button" parent="Control/VBoxContainerMenu"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_colors/font_pressed_color = Color(0.317647, 0.176471, 0.184314, 1)
+theme_override_colors/font_hover_color = Color(0.371731, 0.175429, 0.14903, 1)
+theme_override_fonts/font = ExtResource("1_pvan1")
+theme_override_styles/normal = ExtResource("2_7k4v1")
+theme_override_styles/pressed = ExtResource("2_7k4v1")
+theme_override_styles/hover = ExtResource("2_7k4v1")
+theme_override_styles/disabled = ExtResource("2_7k4v1")
+theme_override_styles/focus = ExtResource("2_7k4v1")
+toggle_mode = true
+theme_override_font_sizes/font_size = 32
+text = "ГРАФИКА • АВТО"
+tooltip_text = "Офис — для встроенной графики. Авто — полная детализация эффектов."
+
 [node name="HSeparator" type="HSeparator" parent="Control/VBoxContainerMenu" unique_id=44869725]
 layout_mode = 2
 

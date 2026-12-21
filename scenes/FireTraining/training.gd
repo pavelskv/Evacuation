@@ -1,5 +1,7 @@
 extends Node3D
 
+const Kit := preload("res://models/interiors/kit.gd")
+
 enum Step { ALERT, CALL, DOOR, TAKE, CHECK, SEAL, PIN, AIM, LEAVE, END }
 const FIRE := Vector3(-0.38,0.24,-3.45)
 const DOOR := Vector3(0.44,1.2,0.38)
@@ -65,6 +67,7 @@ func _ready():
 	room_gi.light_data=data
 	
 	add_child(room)
+	Kit.dress_room(room)
 	var corridor := LightmapGI.new()
 	var baked := preload("res://scenes/FireTraining/light.res") as LightmapGIData
 	baked.lightmap_textures=[preload("res://scenes/FireTraining/corridor.exr")] as Array[TextureLayered]
@@ -85,17 +88,16 @@ func _ready():
 	sign_text("105",Vector3(0.44,2.18,0.79))
 	sign_text("ОГНЕТУШИТЕЛЬ\n↓",Vector3(2.55,1.61,0.79))
 	sign_text("105",Vector3(0.44,2.18,-0.04),PI)
-	var equipment := preload("res://models/office/PC.glb").instantiate() as Node3D
+	var equipment := Kit.place(self,"Tower",FIRE + Vector3(0.035,-0.24,-0.24),-1.0)
 	equipment.name = "Equipment"
-	equipment.rotation.y = PI / 2
-	equipment.position = FIRE + Vector3(0.035,-0.24,0.03)
-	add_child(equipment)
+	Kit.contact(equipment,Vector3(0.,.012,0.),Vector2(.39,.63),.53)
 	var sprite := MeshInstance3D.new()
 	var quad := QuadMesh.new()
 	quad.size=Vector2(1.08,1.08)
 	sprite.mesh=quad
 	sprite.position=FIRE+Vector3.UP*0.49
 	flame.shader=preload("res://scenes/FireTraining/flame.gdshader")
+	flame.set_shader_parameter("noise_tile",Kit.TILE)
 	sprite.material_override=flame
 	add_child(sprite)
 	glow.position=FIRE+Vector3.UP*0.28
@@ -227,6 +229,8 @@ func walkable(p: Vector3) -> bool:
 	if p.x < -3.62 or p.x>1.02 or p.z< -5.38: return false
 	if p.x>0.87 and p.z< -2.62: return false
 	if p.x< -1.63 and (p.z> -1.9 or p.z< -3.95): return false
+	# The training camera uses manual movement instead of physics.
+	if p.x< -3.30 and absf(p.z+2.93)<.63: return false
 	return Vector2(p.x-FIRE.x,p.z-FIRE.z).length()>1.25
 
 func _physics_process(dt):

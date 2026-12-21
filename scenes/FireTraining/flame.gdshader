@@ -1,16 +1,32 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
-void vertex(){
-	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
-}
 uniform float strength = 1.0;
-void fragment(){
-	float y = (1.0-UV.y)/max(0.02,strength);
-	float x = UV.x*2.0-1.0;
-	float t = TIME*6.0;
-	float swirl = sin(x*13.0 + t-y*8.0)*0.09 + sin(x*26.0-t*1.7+y*9.0)*0.06;
-	float heat = 0.91-abs(x+y*sin(t-y*4.0)*0.17)*1.32-y*1.15+swirl;
-	ALBEDO = mix(vec3(1.0,0.12,0.015), vec3(1.0,0.94,0.43),smoothstep(0.05,0.72,heat));
-	ALPHA = smoothstep(0.0,0.16,heat)*smoothstep(0.0,0.05,y)*strength*smoothstep(0.0,0.12,UV.y);
-}
+uniform sampler2D noise_tile : repeat_enable, filter_linear_mipmap;
 
+void vertex(){
+	// Face the player horizontally so the source stays on the equipment.
+	vec3 z = normalize(vec3(INV_VIEW_MATRIX[2].x,0.,INV_VIEW_MATRIX[2].z));
+	vec3 up = vec3(0.,1.,0.);
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(cross(up,z),0.),vec4(up,0.),vec4(z,0.),MODEL_MATRIX[3]);
+}
+float noise_at(vec2 p){
+	return clamp((textureLod(noise_tile,p,3.6).g-.5)*18.,-1.,1.);
+}
+void fragment(){
+	float h = (1.-UV.y)/max(.02,strength);
+	float t = TIME;
+	float x = UV.x-.5;
+	vec2 p = vec2(x*1.6,h*.47-t*.39);
+	float drift = noise_at(p*.35+vec2(.32,.72));
+	float eddy = noise_at(p*.95+drift*.046);
+	float detail = noise_at(p*1.25+vec2(eddy*.05,-t*.1));
+	float r = abs(x + .13*drift*(h+.23)+.024*eddy);
+	float fuel = .67 - 2.55*r - .92*h + .42*eddy + .17*detail + .21*drift;
+	float edge = smoothstep(0.,.14,h+.065*eddy)*(1.-smoothstep(.39,.50,abs(x)))*(1.-smoothstep(.64,.99,h));
+	float heat = smoothstep(-.07,.73,fuel);
+	vec3 color = mix(vec3(.86,.10,.014),vec3(1.75,.47,.038),smoothstep(.04,.53,heat));
+	color = mix(color,vec3(1.8,1.,.45),smoothstep(.53,.98,heat));
+	float glow=.33*exp(-14.*x*x-4.*(h-.28)*(h-.28));
+	ALBEDO = color;
+	ALPHA = edge*strength*clamp(glow+smoothstep(-.03,.27,fuel),0.,1.);
+}

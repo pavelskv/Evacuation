@@ -230,7 +230,7 @@ func _on_delete_nodes_request(nodes: Array[StringName]) -> void:
 			func(connection): return connection.from_node == node or connection.to_node == node
 		))
 		nodes_to_remove.append(get_node(NodePath(node)))
-	var undo_redo := (Engine.get_meta("RBCM_Plugin") as EditorPlugin).get_undo_redo()
+	var undo_redo = Engine.get_meta("RBCM_Plugin").get_undo_redo()
 	undo_redo.create_action("Delete Nodes")
 	undo_redo.add_do_method(self, "_delete_nodes", nodes_to_remove, connections_to_remove)
 	undo_redo.add_undo_method(self, "_undo_delete_nodes", nodes_to_remove, connections_to_remove)
@@ -268,7 +268,7 @@ func has_direct_path(from_node: StringName, to_node: StringName) -> bool:
 func _on_connection_request(from_node: StringName, from_port: int, to_node: StringName, to_port: int) -> void:
 	if not nodes_editing_enabled: return
 	
-	var undo_redo := (Engine.get_meta("RBCM_Plugin") as EditorPlugin).get_undo_redo()
+	var undo_redo = Engine.get_meta("RBCM_Plugin").get_undo_redo()
 	undo_redo.create_action("Connect Nodes")
 	undo_redo.add_do_method(self, "_connect_nodes", from_node, from_port, to_node, to_port)
 	undo_redo.add_undo_method(self, "_disconnect_nodes", from_node, from_port, to_node, to_port)
@@ -277,7 +277,7 @@ func _on_connection_request(from_node: StringName, from_port: int, to_node: Stri
 func _on_disconnection_request(from_node: StringName, from_port: int, to_node: StringName, to_port: int) -> void:
 	if not nodes_editing_enabled: return
 	
-	var undo_redo := (Engine.get_meta("RBCM_Plugin") as EditorPlugin).get_undo_redo()
+	var undo_redo = Engine.get_meta("RBCM_Plugin").get_undo_redo()
 	undo_redo.create_action("Disconnect Nodes")
 	undo_redo.add_do_method(self, "_disconnect_nodes", from_node, from_port, to_node, to_port)
 	undo_redo.add_undo_method(self, "_connect_nodes", from_node, from_port, to_node, to_port)
@@ -328,7 +328,7 @@ func _on_node_deselected(node: Node) -> void:
 
 
 func _on_end_node_move() -> void:
-	var undo_redo := (Engine.get_meta("RBCM_Plugin") as EditorPlugin).get_undo_redo()
+	var undo_redo = Engine.get_meta("RBCM_Plugin").get_undo_redo()
 	
 	var movement_history = []
 	for node in selected_nodes:

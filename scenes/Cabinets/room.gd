@@ -2,6 +2,9 @@ extends Node3D
 
 @export var player_computer: Node3D
 
+func _ready() -> void:
+	preload("res://models/interiors/kit.gd").dress_room(self)
+
 func initialize_room() -> void:
 	var windows := _room_nodes(&"windows")
 

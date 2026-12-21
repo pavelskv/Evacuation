@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://db1yy4rmch63b"]
 
 [ext_resource type="Script" uid="uid://dn65hf5wuhhky" path="res://scenes/UI/Crosshair/crosshair.gd" id="1_4q10h"]
-[ext_resource type="Texture2D" uid="uid://drkvld8ocqsd3" path="res://Assets/Images/crosshair.png" id="2_klcbi"]
-[ext_resource type="Texture2D" uid="uid://d4a4phe23kijh" path="res://Assets/Images/hand_open.png" id="3_jt6o8"]
-[ext_resource type="Texture2D" uid="uid://dvsb7xg2rqkon" path="res://Assets/Images/hand_closed.png" id="4_8r6qk"]
+[ext_resource type="Texture2D" uid="uid://drkvld8ocqsd3" path="res://assets/images/crosshair.png" id="2_klcbi"]
+[ext_resource type="Texture2D" uid="uid://d4a4phe23kijh" path="res://assets/images/hand_open.png" id="3_jt6o8"]
+[ext_resource type="Texture2D" uid="uid://dvsb7xg2rqkon" path="res://assets/images/hand_closed.png" id="4_8r6qk"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_2yddj"]
 light_mode = 1

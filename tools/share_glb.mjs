@@ -3,6 +3,7 @@ import path from 'node:path'
 import {hash} from 'node:crypto'
 
 const apply = process.argv.includes('--apply')
+const selected = process.argv.slice(2).filter(s => !s.startsWith('--')).map(s => path.normalize(s))
 const read = f => fs.readFileSync(f)
 const digest = b => hash('sha256', b)
 const files = fs.globSync('models/**/*').sort()
@@ -17,6 +18,7 @@ const params = f => read(f+'.import').toString().split('[params]')[1]
   .replaceAll('res://'+f.replaceAll('\\','/'), '@self').trim()
 
 for (const f of files.filter(f => f.endsWith('.glb'))) {
+  if (selected.length && !selected.includes(path.normalize(f))) continue
   const b = read(f)
   const start = 28+b.readUInt32LE(12)
   const j = JSON.parse(b.toString('utf8',20,start-8))

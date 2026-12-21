@@ -32,6 +32,9 @@ func _ready():
 	viewport.transparent_bg = true
 	viewport.msaa_3d = Viewport.MSAA_2X
 	display.add_child(viewport)
+	var resolution := preload("res://scripts/scene_resolution.gd").new()
+	add_child(resolution)
+	resolution.track_hands(viewport)
 	var camera := Camera3D.new()
 	camera.fov = (get_parent() as Camera3D).fov
 	camera.near = 0.016

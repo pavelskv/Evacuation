@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_front, depth_draw_never, depth_test_disabled, blend_mix, shadows_disabled;
 
+uniform int sample_count : hint_range(12,64) = 64;
 uniform sampler3D turbulence : repeat_enable, filter_linear;
 uniform sampler2D scene_depth : hint_depth_texture, repeat_disable, filter_nearest;
 varying vec3 eye;
@@ -59,10 +60,10 @@ void fragment() {
 	float far_t = min(length(surface-eye), length(world.xyz/world.w)/length(mat3(VIEW_MATRIX*MODEL_MATRIX)*ray));
 	if (far_t <= near_t) discard;
 	// A fixed sampling interval keeps the noise stable across door-frame depth discontinuities.
-	float stride = max(0.065, (length(surface-eye)-near_t)/64.);
+	float stride = max(0.065, (length(surface-eye)-near_t)/float(sample_count));
 	float jitter = fract(52.982*fract(dot(FRAGCOORD.xy,vec2(0.06711,0.00584))));
 	vec4 accum = vec4(0.);
-	for (int i=0; i<64; i++) {
+	for (int i=0; i<sample_count; i++) {
 		float t = near_t+stride*float(i);
 		if (t>=far_t) break;
 		float step_len = min(stride,far_t-t);

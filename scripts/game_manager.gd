@@ -14,7 +14,7 @@ extends Node
 const SHADER_WARMUP_SCRIPT = preload("res://scripts/ShaderWarmup.gd")
 
 const SMOKE_SCENE: PackedScene = preload("res://scenes/Smoke/smoke.tscn")
-const CABINETS_PER_FRAME: int = 1
+const CabinetStream := preload("res://scripts/cabinet_stream.gd")
 
 var evacuation_tracker: EvacuationTracker
 
@@ -33,7 +33,7 @@ func _ready() -> void:
 	call_deferred("_spawn")
 	call_deferred("_setup_debug_camera")
 
-func _create_cabinet_for_door(door: Node3D, scene_root: Node) -> Node3D:
+func _create_start_room(door: Node3D, scene_root: Node) -> Node3D:
 	var cabinet_index: int = door.cabinet_id - 1
 	if cabinet_index < 0 or cabinet_index >= cabinet_scenes.size():
 		push_error(
@@ -69,7 +69,7 @@ func _spawn() -> void:
 	if player_scene == null:
 		push_error("Назначь сцену игрока в player_scene!")
 		return
-		
+
 	await loading_screen.show_loading()
 
 	var raw_doors := get_tree().get_nodes_in_group("cabinet_doors")
@@ -111,12 +111,14 @@ func _spawn() -> void:
 	await loading_screen.set_progress(30)
 
 	# 2. Сначала создаём стартовый кабинет и подключаем его к графу
-	var spawn_cabinet := _create_cabinet_for_door(primary_door, scene_root)
+	var spawn_cabinet := _create_start_room(primary_door, scene_root)
 	if spawn_cabinet == null:
 		push_error("Не удалось создать стартовый кабинет!")
 		return
 
-	var spawned_cabinets: Array[Node3D] = [spawn_cabinet]
+	var stream := CabinetStream.new()
+	stream.name = "CabinetStream"
+	scene_root.add_child(stream)
 
 	EvacuationManager.spawn_cabinet = spawn_cabinet
 	spawn_cabinet.initialize_room()
@@ -144,7 +146,7 @@ func _spawn() -> void:
 	await SHADER_WARMUP_SCRIPT.run(
 		player_camera,
 		loading_screen,
-		12
+		4 if OS.has_feature("web") else 12
 	)
 
 	
@@ -160,39 +162,22 @@ func _spawn() -> void:
 		"Местоположение"
 	)
 
-	var cutscene := IntroCutscene.new()
-	scene_root.add_child(cutscene)
-	cutscene.play(player, spawn_cabinet)
-	
-	# 4. Доспавниваем остальные кабинеты по несколько штук за кадр
-	var spawned_in_step := 0
-	for door in valid_doors:
-		if door == primary_door or not is_instance_valid(door):
-			continue
-
-		var cabinet := _create_cabinet_for_door(door, scene_root)
-		if cabinet != null:
-			spawned_cabinets.append(cabinet)
-			# Если у других кабинетов есть свои Waypoint и они нужны в графе:
-			# EvacGraph.register_group(cabinet)
-
-		spawned_in_step += 1
-		if spawned_in_step >= CABINETS_PER_FRAME:
-			spawned_in_step = 0
-			await get_tree().process_frame
-
-	# 5. Ставим дым после появления остальных кабинетов и строим маршрут
+	# Все точки дверей доступны для выбора пожара до загрузки мебели.
+	var spawned_cabinets := stream.populate(valid_doors, spawn_cabinet, cabinet_scenes)
 	var smoke := SMOKE_SCENE.instantiate() as Node3D
 	var fire := EvacGraph.select_fire_location(spawn_cabinet, spawned_cabinets, smoke)
 	if fire != null:
 		scene_root.add_child(smoke)
 		smoke.global_position = fire.smoke_position
-		smoke.place_fire(fire.room)
+		smoke.place_fire(stream.load_interior(fire.room))
 	else:
 		smoke.free()
 
 	EvacGraph.build_route(player.global_position)
 	
+	var cutscene := IntroCutscene.new()
+	scene_root.add_child(cutscene)
+	cutscene.play(player, spawn_cabinet)
 	await cutscene.finished
 	
 	$"../ControlsHint".activate()
@@ -211,7 +196,6 @@ func _spawn() -> void:
 	
 	player.fade_in_fog(smoke_filling * 60, 1)
 	
-	#get_tree().call_group("speaker", "play_sound")
 	
 func _on_evacuation_tracking_finished(result: Dictionary) -> void:
 	PlayerHealth.active = false

@@ -2,6 +2,8 @@ extends RefCounted
 class_name ShaderWarmup
 
 static func run(camera: Camera3D, loading_screen: LoadingScreen, steps: int = 12) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	if not is_instance_valid(camera):
 		push_warning("ShaderWarmup: камера игрока не найдена")
 		return

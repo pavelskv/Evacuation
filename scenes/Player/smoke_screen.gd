@@ -4,30 +4,31 @@ extends ColorRect
 var tween: Tween
 
 var _density := 0.0
-var _gradient: Gradient
-var _orig_alphas: Array[float] = []
-
 var _target := 1.0
+static var _noise: ImageTexture
 
 func _ready() -> void:
 	material = material.duplicate()
-	var tex := (material.get_shader_parameter("color_gradient") as GradientTexture1D).duplicate() as GradientTexture1D
-	tex.gradient = tex.gradient.duplicate()
-	material.set_shader_parameter("color_gradient", tex)
-
-	_gradient = tex.gradient
-	for i in _gradient.get_point_count():
-		_orig_alphas.append(_gradient.get_color(i).a)
-
+	if not _noise:
+		var bytes := PackedByteArray()
+		bytes.resize(128 * 128)
+		var random := RandomNumberGenerator.new()
+		random.seed = 4217
+		for i in bytes.size():
+			bytes[i] = random.randi() & 255
+		_noise = ImageTexture.create_from_image(Image.create_from_data(128, 128, false, Image.FORMAT_R8, bytes))
+	material.set_shader_parameter("noise_table", _noise)
+	add_to_group("adaptive_effects")
+	set_office_mode(preload("res://scripts/scene_resolution.gd").office_mode)
 	_set_density(0.0)
+
+func set_office_mode(enabled: bool) -> void:
+	material.set_shader_parameter("octaves", 4 if enabled else 8)
 
 func _set_density(value: float) -> void:
 	_density = value
-	for i in _gradient.get_point_count():
-		var c := _gradient.get_color(i)
-		c.a = _orig_alphas[i] * value
-		_gradient.set_color(i, c)
-		
+	visible = value > 0.0
+	material.set_shader_parameter("density", value)
 	PlayerHealth.building_smoke = clampf(value / _target, 0.0, 1.0)
 
 func fade_in_fog(duration: float = 5.0, target_alpha: float = 0.7) -> void:

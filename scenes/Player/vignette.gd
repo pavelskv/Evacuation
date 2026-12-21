@@ -21,5 +21,8 @@ func _on_health(ratio: float) -> void:
 	_target = clampf((start_at - ratio) / start_at, 0.0, 1.0)
 
 func _process(delta: float) -> void:
+	visible = _target > 0.0 or _shown > 0.0
+	if not visible:
+		return
 	_shown = move_toward(_shown, _target, delta * follow_speed)
 	_mat.set_shader_parameter("intensity", _shown)

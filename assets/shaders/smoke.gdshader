@@ -18,37 +18,14 @@ uniform float smoke_persistance: hint_range(0.0, 8.0) = 2.5;
 uniform float smoke_amplitude: hint_range(0.0, 4.0) = 0.55;
 uniform float smoke_starting_offset: hint_range(0.0, 2.0) = 0.02;
 
-float rand(vec2 co) {
-	return fract(sin(dot(co.xy ,vec2(12.9898,78.233))) * 43758.5453);
-}
+// A periodic table replaces four trigonometric hashes per octave.
+// Interpolate at texel centres with the original smoothstep weights.
+uniform sampler2D noise_table : repeat_enable, filter_linear;
+uniform float density = 0.0;
 
-float rand2(vec2 co) {
-	return fract(cos(dot(co.xy ,vec2(12.9898,78.233))) * 43758.5453);
-}
-
-// Rough Value noise implementation
-float value_noise_simple(vec2 vl) {
-	float min_step = 1.0;
-	
-	vec2 grid = floor(vl);
-	vec2 grid_pnt_1 = grid;
-	vec2 grid_pnt_2 = vec2(grid.x, grid.y + min_step);
-	vec2 grid_pnt_3 = vec2(grid.x + min_step, grid.y);
-	vec2 grid_pnt_4 = vec2(grid_pnt_3.x, grid_pnt_2.y);
-	
-	float s = rand2(grid);
-	float t = rand2(grid_pnt_3);
-	float u = rand2(grid_pnt_2);
-	float v = rand2(grid_pnt_4);
-	
-	float x1 = smoothstep(0., 1., fract(vl.x));
-	float interp_x1 = mix(s, t, x1);
-	float interp_x2 = mix(u, v, x1);
-	
-	float y = smoothstep(0., 1., fract(vl.y));
-	float interp_y = mix(interp_x1, interp_x2, y);
-	
-	return interp_y;
+float value_noise_simple(vec2 p) {
+	vec2 f = smoothstep(vec2(0.), vec2(1.), fract(p));
+	return texture(noise_table, (floor(p) + f + 0.5) / 128.0).r;
 }
 
 float fractal_noise(vec2 vl) {
@@ -86,4 +63,5 @@ float complex_fbm(vec2 p) {
 void fragment() {
 	float fbm = complex_fbm(UV);
 	COLOR = texture(color_gradient, vec2(fbm));
+	COLOR.a *= density;
 }

@@ -6,6 +6,11 @@ const TARGET := NodePath("../Stairs/ogr/4et_001")
 const SOURCE := NodePath("../4_et/4et_014")
 
 func _initialize():
+	# Headless rendering discards the irradiance probes when saving the bake.
+	if DisplayServer.get_name() == "headless":
+		push_error("Run with a graphics renderer to preserve light probes.")
+		quit(1)
+		return
 	var building = load("res://models/level/4_et.glb").instantiate()
 	var partition = load("res://models/level/ogr.glb").instantiate()
 	var source: MeshInstance3D = building.get_child(0)
